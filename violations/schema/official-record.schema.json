@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "act_type": {
+      "enum": [
+        "vote",
+        "sponsorship",
+        "signing",
+        "executive-order",
+        "levy",
+        "budget",
+        "other"
+      ]
+    },
+    "date": {
+      "format": "date",
+      "type": "string"
+    },
+    "description": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "level": {
+      "enum": [
+        "federal",
+        "state",
+        "county",
+        "city"
+      ]
+    },
+    "location": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "measure": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "office": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "official": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "source_url": {
+      "format": "uri",
+      "pattern": "^https://",
+      "type": "string"
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "theft",
+          "assault",
+          "threat-of-violence",
+          "war-military",
+          "surveillance",
+          "conscription",
+          "other-coercion"
+        ]
+      }
+    },
+    "borderline": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "official",
+    "office",
+    "level",
+    "location",
+    "act_type",
+    "measure",
+    "date",
+    "categories",
+    "description",
+    "source_url"
+  ],
+  "title": "Official NAP violation record",
+  "type": "object"
+}

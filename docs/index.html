@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>NAP — Non-Aggression Principle</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+      :root {
+        --nap-gold: #a97b0f;
+        --nap-gold-bright: #c9a227;
+        --nap-ink: #1c1e21;
+        --nap-paper: #ffffff;
+        --nap-soft: #f4f4f1;
+        --nap-line: #ddd9cf;
+        --nap-muted: #5c6066;
+      }
+      [data-bs-theme="dark"] {
+        --nap-gold: #c9a227;
+        --nap-ink: #ece9e2;
+        --nap-paper: #141519;
+        --nap-soft: #1d1f24;
+        --nap-line: #33353c;
+        --nap-muted: #a3a6ad;
+      }
+      html { scroll-behavior: smooth; }
+      body {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--nap-paper);
+        color: var(--nap-ink);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      h1, h2, h3, .serif { font-family: Georgia, "Times New Roman", serif; }
+      .navbar-nap { background: #17181c !important; border-bottom: 3px solid var(--nap-gold-bright); }
+      .navbar-nap .navbar-brand { font-family: Georgia, serif; font-weight: 700; letter-spacing: .14em; color: #fff !important; font-size: 1.35rem; }
+      .navbar-nap .navbar-brand span { color: var(--nap-gold-bright); }
+      .navbar-nap .nav-link { color: #cfd2d8 !important; min-height: 2.75rem; display: flex; align-items: center; }
+      .navbar-nap .nav-link:hover, .navbar-nap .nav-link.active { color: #fff !important; }
+      .navbar-nap .dropdown-menu { background: #22242a; border-color: #3a3d45; }
+      .navbar-nap .dropdown-item { color: #e6e7ea; min-height: 2.75rem; display: flex; align-items: center; }
+      .navbar-nap .dropdown-item:hover { background: #2e3038; color: #fff; }
+      .hero-rule { width: 64px; height: 4px; background: var(--nap-gold-bright); border: 0; opacity: 1; }
+      .stat-num { font-family: Georgia, serif; font-size: 2rem; line-height: 1; }
+      .stat-label { color: var(--nap-muted); font-size: .85rem; }
+      .card-nap { border: 1px solid var(--nap-line); background: var(--nap-paper); }
+      .card-nap .card-header { background: var(--nap-soft); border-bottom: 1px solid var(--nap-line); font-weight: 600; }
+      .btn-gold { background: var(--nap-gold-bright); border-color: var(--nap-gold-bright); color: #17181c; font-weight: 600; }
+      .btn-gold:hover, .btn-gold:focus { background: var(--nap-gold); border-color: var(--nap-gold); color: #fff; }
+      .btn-outline-nap { border-color: var(--nap-line); color: var(--nap-ink); background: var(--nap-paper); }
+      .btn-outline-nap:hover { border-color: var(--nap-gold); color: var(--nap-ink); background: var(--nap-soft); }
+      /* Filter toolbar: solid background, sits below the navbar, records scroll under it cleanly */
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        background: var(--nap-paper);
+        border-bottom: 1px solid var(--nap-line);
+        box-shadow: 0 6px 12px -10px rgba(0,0,0,.35);
+      }
+      .toolbar .form-control, .toolbar .form-select { min-height: 2.75rem; }
+      .record-row { border-bottom: 1px solid var(--nap-line); padding: 1rem 0; }
+      .record-row:last-child { border-bottom: 0; }
+      .badge-level { background: #17181c; color: #fff; }
+      [data-bs-theme="dark"] .badge-level { background: #ece9e2; color: #17181c; }
+      .badge-cat { background: transparent; border: 1px solid var(--nap-gold); color: var(--nap-gold); }
+      .badge-act { background: var(--nap-soft); border: 1px solid var(--nap-line); color: var(--nap-ink); font-weight: 500; }
+      .badge-borderline { background: rgba(201,162,39,.14); border: 1px dashed var(--nap-gold); color: var(--nap-ink); font-weight: 600; cursor: help; }
+      .official-link { color: var(--nap-ink); text-decoration: none; }
+      .official-link:hover { color: var(--nap-gold); text-decoration: underline; }
+      .summary-item { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; padding: .45rem 0; border-bottom: 1px dotted var(--nap-line); }
+      .summary-item:last-child { border-bottom: 0; }
+      .summary-item button { background: none; border: 0; padding: .25rem 0; text-align: left; color: var(--nap-ink); min-height: 2.25rem; }
+      .summary-item button:hover { color: var(--nap-gold); text-decoration: underline; }
+      .count-pill { background: var(--nap-gold-bright); color: #17181c; font-weight: 700; border-radius: 999px; padding: .05rem .55rem; font-size: .8rem; white-space: nowrap; }
+      .source-link { font-size: .85rem; }
+      footer { border-top: 1px solid var(--nap-line); background: var(--nap-soft); color: var(--nap-muted); }
+      .view { display: none; }
+      .view.active { display: block; }
+      .empty-state { border: 1px dashed var(--nap-line); border-radius: .5rem; padding: 2.5rem 1.5rem; text-align: center; color: var(--nap-muted); }
+      blockquote.evidence { border-left: 3px solid var(--nap-gold-bright); padding-left: 1rem; font-style: italic; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-md navbar-dark navbar-nap">
+      <div class="container">
+        <a class="navbar-brand" href="#" data-nav="home">N<span>A</span>P</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation" style="min-height:2.75rem;min-width:2.75rem;">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link active" href="#" data-nav="home">Home</a></li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Violations</a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#" data-nav="officials">Public officials</a></li>
+                <li><a class="dropdown-item" href="#" data-nav="reddit">Reddit</a></li>
+              </ul>
+            </li>
+          </ul>
+          <ul class="navbar-nav">
+            <li class="nav-item"><a class="nav-link" href="https://github.com/mooncollin/NAP" target="_blank" rel="noopener">GitHub repository</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ============ HOME ============ -->
+    <main id="view-home" class="view active">
+      <div class="container py-5">
+        <div class="row">
+          <div class="col-lg-8">
+            <hr class="hero-rule" />
+            <p class="lead mt-3">The non-aggression principle holds that no one may initiate force against another person or their property — not directly, and not by proxy. A vote to authorize or fund aggression is itself part of the act.</p>
+            <p>This project is about the non-aggression principle in general. The record of violations is one part of it. Each entry in that record names the individual, the act, and the official source that documents it, so anyone can check the record for themselves and decide whom to associate with. Educational material will be added over time.</p>
+          </div>
+          <div class="col-lg-4">
+            <div class="row text-center g-3 mt-1">
+              <div class="col-6"><div class="stat-num" id="stat-records">–</div><div class="stat-label">records of officials</div></div>
+              <div class="col-6"><div class="stat-num" id="stat-officials">–</div><div class="stat-label">officials named</div></div>
+              <div class="col-6"><div class="stat-num" id="stat-measures">–</div><div class="stat-label">measures covered</div></div>
+              <div class="col-6"><div class="stat-num" id="stat-reddit">–</div><div class="stat-label">Reddit entries</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-5">
+          <div class="col-12">
+            <h2 class="h4 mb-1">The violations record</h2>
+          </div>
+        </div>
+
+        <div class="row g-4 mt-3">
+          <div class="col-md-6">
+            <div class="card card-nap h-100">
+              <div class="card-header">Public officials</div>
+              <div class="card-body">
+                <p>An official is listed only where an <strong>official source</strong> shows that individual's own act: a roll-call vote, a sponsorship, a signature, an executive order. Authorizing and funding count, not only carrying out. Tallies without named votes are not enough.</p>
+                <p class="mb-3">Records cover federal, state, and city officials, each linked to its source — Congress.gov, the Federal Register, a legislature's journal, or a clerk's record.</p>
+                <button class="btn btn-gold" data-nav="officials">Browse public officials</button>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card card-nap h-100">
+              <div class="card-header">Reddit</div>
+              <div class="card-body">
+                <p>An account is listed only for <strong>clear advocacy</strong> of a NAP-violating behavior or policy — calling for theft, threat of violence, a war, an arrest. Describing a policy, reporting one, or criticizing one does not count.</p>
+                <p class="mb-3">Every entry carries a <strong>verbatim quote</strong> and a <strong>permalink</strong> to the comment or post.</p>
+                <button class="btn btn-gold" data-nav="reddit">Browse Reddit entries</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-5">
+          <div class="col-lg-8">
+            <h2 class="h4">Why keep a record of violations</h2>
+            <p>Most advocacy argues conclusions. The violations record argues nothing: it shows who voted for what and who said what, in their own words, with the source attached. Awareness of who initiates force — and who stays peaceful — is what lets people choose their associations with open eyes.</p>
+            <h2 class="h4 mt-4">License</h2>
+            <p>The data in this project is dedicated to the public domain under <strong>CC0</strong>. No rights are claimed in it. Anyone may copy, reuse, and build on it for any purpose, without permission or attribution.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ============ OFFICIALS ============ -->
+    <main id="view-officials" class="view">
+      <div class="toolbar py-3">
+        <div class="container">
+          <div class="row g-2 align-items-end">
+            <div class="col-12 col-lg-4">
+              <label class="form-label mb-1" for="off-search">Search by name</label>
+              <input id="off-search" type="search" class="form-control" placeholder="e.g. Vance, Kauth, Festersen" autocomplete="off" />
+            </div>
+            <div class="col-6 col-md-3 col-lg-2">
+              <label class="form-label mb-1" for="off-level">Level</label>
+              <select id="off-level" class="form-select">
+                <option value="">All levels</option>
+                <option value="federal">Federal</option>
+                <option value="state">State</option>
+                <option value="county">County</option>
+                <option value="city">City</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3 col-lg-2">
+              <label class="form-label mb-1" for="off-category">Category</label>
+              <select id="off-category" class="form-select"></select>
+            </div>
+            <div class="col-6 col-md-3 col-lg-2">
+              <label class="form-label mb-1" for="off-act">Act type</label>
+              <select id="off-act" class="form-select"></select>
+            </div>
+            <div class="col-6 col-md-3 col-lg-2">
+              <label class="form-label mb-1" for="off-measure">Measure</label>
+              <select id="off-measure" class="form-select"></select>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <span class="text-secondary small" id="off-count" role="status"></span>
+            <button class="btn btn-sm btn-outline-nap" id="off-clear" style="min-height:2.25rem;">Clear filters</button>
+          </div>
+        </div>
+      </div>
+      <div class="container py-4">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <h1 class="h3 mb-1">Public officials</h1>
+            <p class="text-secondary">Each record is one individual's own act, documented by the official source linked at the end of the entry.</p>
+            <div id="off-list"></div>
+            <div id="off-empty" class="empty-state" hidden>
+              <p class="mb-1 fw-semibold">No records match those filters.</p>
+              <p class="mb-0">Try a different name, or clear a filter to widen the search.</p>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card card-nap">
+              <div class="card-header">Records per official</div>
+              <div class="card-body py-2" id="off-summary"></div>
+            </div>
+            <p class="small text-secondary mt-3">Select a name to filter the list to that official.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ============ REDDIT ============ -->
+    <main id="view-reddit" class="view">
+      <div class="toolbar py-3">
+        <div class="container">
+          <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-6 col-lg-5">
+              <label class="form-label mb-1" for="red-search">Search by username</label>
+              <input id="red-search" type="search" class="form-control" placeholder="e.g. u/username" autocomplete="off" />
+            </div>
+            <div class="col-6 col-md-3 col-lg-3">
+              <label class="form-label mb-1" for="red-category">Category</label>
+              <select id="red-category" class="form-select"></select>
+            </div>
+            <div class="col-6 col-md-3 col-lg-2 d-flex align-items-end">
+              <button class="btn btn-outline-nap w-100" id="red-clear" style="min-height:2.75rem;">Clear</button>
+            </div>
+          </div>
+          <div class="mt-2"><span class="text-secondary small" id="red-count" role="status"></span></div>
+        </div>
+      </div>
+      <div class="container py-4">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <h1 class="h3 mb-1">Reddit</h1>
+            <p class="text-secondary">Accounts listed for clear advocacy of aggression. Every entry is a verbatim quote with a permalink, so the evidence can be checked in context.</p>
+            <div id="red-list"></div>
+            <div id="red-empty" class="empty-state">
+              <p class="mb-1 fw-semibold">No entries yet.</p>
+              <p class="mb-0">No Reddit account currently meets the standard below. When an entry is added, it will appear here with its quote, subreddit, date, and permalink.</p>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card card-nap mb-4">
+              <div class="card-header">Entries per user</div>
+              <div class="card-body py-2" id="red-summary">
+                <p class="text-secondary mb-1 py-2">No users listed yet.</p>
+              </div>
+            </div>
+            <div class="card card-nap">
+              <div class="card-header">The standard</div>
+              <div class="card-body">
+                <p>Only clear advocacy counts: calling for theft, threat of violence, a war, an arrest, or another initiation of force.</p>
+                <p>Describing a policy, reporting one, or criticizing one does not count.</p>
+                <p class="mb-0">Each entry records the username, a verbatim quote, the subreddit, the date, and a permalink.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="py-4 mt-2">
+      <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+        <span>Data dedicated to the public domain under CC0.</span>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      /* Follow the system color scheme with Bootstrap's theme attribute. */
+      (function () {
+        var mq = window.matchMedia("(prefers-color-scheme: dark)");
+        function apply() { document.documentElement.setAttribute("data-bs-theme", mq.matches ? "dark" : "light"); }
+        apply();
+        if (mq.addEventListener) mq.addEventListener("change", apply);
+      })();
+
+      /* ================= Data =================
+         In production this page fetches two combined files generated from the
+         repository's entry files — data/officials.json and data/reddit.json —
+         and renders them exactly as below. The same data is embedded here so
+         this page works on its own. */
+
+      var MEASURES = {
+        hr1: {
+          title: "One Big Beautiful Bill Act — H.R.1 (2025)",
+          summary: "The law keeps the federal income tax in force and funds immigration enforcement — stopping and removing people at the border. House passage 215–214, Senate passage 51–50, final House agreement 218–214.",
+          source: "https://www.congress.gov/bill/119th-congress/house-bill/1/titles",
+          sourceLabel: "Congress.gov — H.R.1"
+        },
+        eo14257: {
+          title: "Executive Order 14257 — Reciprocal tariffs (2025)",
+          summary: "Executive order imposing an additional ad valorem duty on imports from all trading partners: 10 percent baseline, with higher country-specific rates listed in Annex I.",
+          source: "https://www.federalregister.gov/documents/2025/04/07/2025-06063/regulating-imports-with-a-reciprocal-tariff-to-rectify-trade-practices-that-contribute-to-large-and",
+          sourceLabel: "Federal Register — Executive Order 14257"
+        },
+        risaa: {
+          title: "Reforming Intelligence and Securing America Act — H.R.7888 (2024)",
+          summary: "Reauthorized FISA Section 702 — warrantless surveillance of foreign targets that sweeps in Americans' communications — for two years. House passage 273–147, Senate passage 60–34.",
+          source: "https://www.congress.gov/bill/118th-congress/house-bill/7888/all-info",
+          sourceLabel: "Congress.gov — H.R.7888"
+        },
+        ira: {
+          title: "Inflation Reduction Act — H.R.5376 (2022)",
+          summary: "Created a 15% corporate minimum tax and a 1% tax on stock buybacks, and expanded IRS enforcement funding. Senate passage 51–50, House agreement 220–207.",
+          source: "https://www.congress.gov/bill/117th-congress/house-bill/5376/all-info",
+          sourceLabel: "Congress.gov — H.R.5376"
+        },
+        lb574: {
+          title: "Nebraska LB574 — Let Them Grow Act (2023)",
+          summary: "Adopts the Let Them Grow Act and the Preborn Child Protection Act: prohibits gender-altering procedures for minors and abortion after 12 weeks, with discipline under the Uniform Credentialing Act. Passed on final reading 33–15.",
+          source: "https://nebraskalegislature.gov/bills/view_votes.php?KeyID=7949",
+          sourceLabel: "Nebraska Legislature — LB574 votes"
+        },
+        omaha2026: {
+          title: "City of Omaha 2026 budget — Resolution 2025-0799",
+          summary: "Adopted the City of Omaha's 2026 budget, funded by property taxes, sales taxes, and fees.",
+          source: "https://clerk.omaha.gov/wp-content/uploads/images/2026-08-04j.pdf",
+          sourceLabel: "Omaha City Clerk — Council journal"
+        }
+      };
+
+      function R(name, office, level, categories, act, measure, date, note) {
+        return { name: name, office: office, level: level, categories: Array.isArray(categories) ? categories : [categories], act: act, measure: measure, date: date, note: note, borderline: measure === "lb574" };
+      }
+
+      var OFFICIALS = [];
+
+      /* The site renders the repository's combined data files, generated by
+         violations/scripts/build_combined.py from the entry files in
+         violations/data/. The label maps below translate the data's values
+         into the words shown on the page. */
+      var CAT_LABELS = {
+        "theft": "Theft",
+        "assault": "Assault",
+        "threat-of-violence": "Threat of violence",
+        "war-military": "War & military action",
+        "surveillance": "Surveillance",
+        "conscription": "Conscription",
+        "other-coercion": "Other coercion"
+      };
+      var ACT_LABELS = {
+        "vote": "Voted yea",
+        "sponsorship": "Sponsored",
+        "signing": "Signed into law",
+        "executive-order": "Issued executive order",
+        "budget": "Voted to adopt",
+        "levy": "Voted to adopt",
+        "other": "Act"
+      };
+      function measureKey(e) {
+        var m = e.measure || "";
+        if (m.indexOf("One Big Beautiful") === 0) return "hr1";
+        if (m.indexOf("Executive Order 14257") === 0) return "eo14257";
+        if (m.indexOf("Reforming Intelligence") === 0) return "risaa";
+        if (m.indexOf("Inflation Reduction") === 0) return "ira";
+        if (m.indexOf("Let Them Grow") === 0) return "lb574";
+        if (m.indexOf("City of Omaha") === 0) return "omaha2026";
+        var key = "m-" + e.id;
+        if (!MEASURES[key]) {
+          MEASURES[key] = { title: m, summary: "", source: e.source_url, sourceLabel: "Official source" };
+        }
+        return key;
+      }
+      function toRecord(e) {
+        return {
+          name: e.official, office: e.office, level: e.level,
+          categories: (e.categories || []).map(function (c) { return CAT_LABELS[c] || c; }),
+          act: ACT_LABELS[e.act_type] || e.act_type,
+          measure: measureKey(e), date: e.date, note: e.description,
+          borderline: !!e.borderline, sourceUrl: e.source_url
+        };
+      }
+      function toReddit(e) {
+        return {
+          user: e.username,
+          categories: (e.categories || []).map(function (c) { return CAT_LABELS[c] || c; }),
+          quote: e.quote, subreddit: e.subreddit, date: e.date,
+          permalink: e.permalink, borderline: !!e.borderline
+        };
+      }
+
+      /* Reddit entries: { user, category, quote, subreddit, date, permalink } */
+      var REDDIT = [];
+
+      var REDDIT_CATEGORIES = ["Theft", "Assault", "Threat of violence", "War & military action", "Surveillance", "Conscription", "Other coercion"];
+
+      /* ================= Helpers ================= */
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function fmtDate(d) {
+        var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        var p = d.split("-");
+        if (p.length === 2) return months[parseInt(p[1], 10) - 1] + " " + p[0];
+        return months[parseInt(p[1], 10) - 1] + " " + parseInt(p[2], 10) + ", " + p[0];
+      }
+      function fillSelect(sel, values, allLabel) {
+        sel.innerHTML = "";
+        var o = document.createElement("option");
+        o.value = ""; o.textContent = allLabel; sel.appendChild(o);
+        values.forEach(function (v) {
+          var opt = document.createElement("option");
+          opt.value = v; opt.textContent = v; sel.appendChild(opt);
+        });
+      }
+      function distinct(arr, key) {
+        var seen = {}, out = [];
+        arr.forEach(function (x) { if (!seen[x[key]]) { seen[x[key]] = 1; out.push(x[key]); } });
+        return out.sort();
+      }
+      function distinctCategories(arr) {
+        var seen = {}, out = [];
+        arr.forEach(function (x) {
+          x.categories.forEach(function (c) { if (!seen[c]) { seen[c] = 1; out.push(c); } });
+        });
+        return out.sort();
+      }
+      function recordCategories(r) {
+        return Array.isArray(r.categories) ? r.categories : [r.category];
+      }
+
+      /* ================= Navigation ================= */
+      var navCollapse = document.getElementById("mainNav");
+      function showView(name) {
+        ["home", "officials", "reddit"].forEach(function (v) {
+          document.getElementById("view-" + v).classList.toggle("active", v === name);
+        });
+        document.querySelectorAll("[data-nav]").forEach(function (el) {
+          if (el.classList.contains("nav-link")) el.classList.toggle("active", el.getAttribute("data-nav") === name);
+        });
+        if (navCollapse.classList.contains("show") && window.bootstrap) {
+          bootstrap.Collapse.getOrCreateInstance(navCollapse).hide();
+        }
+        window.scrollTo(0, 0);
+      }
+      document.querySelectorAll("[data-nav]").forEach(function (el) {
+        el.addEventListener("click", function (e) { e.preventDefault(); showView(el.getAttribute("data-nav")); });
+      });
+
+      /* ================= Home stats ================= */
+      function refreshStats() {
+        document.getElementById("stat-records").textContent = OFFICIALS.length;
+        document.getElementById("stat-officials").textContent = distinct(OFFICIALS, "name").length;
+        document.getElementById("stat-measures").textContent = distinct(OFFICIALS, "measure").length;
+        document.getElementById("stat-reddit").textContent = REDDIT.length;
+      }
+      refreshStats();
+
+      /* ================= Officials view ================= */
+      var offSearch = document.getElementById("off-search"),
+          offLevel = document.getElementById("off-level"),
+          offCategory = document.getElementById("off-category"),
+          offAct = document.getElementById("off-act"),
+          offMeasure = document.getElementById("off-measure"),
+          offList = document.getElementById("off-list"),
+          offEmpty = document.getElementById("off-empty"),
+          offCount = document.getElementById("off-count"),
+          offSummary = document.getElementById("off-summary");
+
+      fillSelect(offCategory, distinctCategories(OFFICIALS), "All categories");
+      fillSelect(offAct, distinct(OFFICIALS, "act"), "All act types");
+      function fillMeasures() {
+        offMeasure.innerHTML = "";
+        var o = document.createElement("option");
+        o.value = ""; o.textContent = "All measures"; offMeasure.appendChild(o);
+        Object.keys(MEASURES).forEach(function (k) {
+          var opt = document.createElement("option");
+          opt.value = k; opt.textContent = MEASURES[k].title; offMeasure.appendChild(opt);
+        });
+      }
+      fillMeasures();
+
+      var sortedOfficials = [];
+      function computeSorted() {
+        sortedOfficials = OFFICIALS.slice().sort(function (a, b) {
+          return a.date < b.date ? 1 : a.date > b.date ? -1 : a.name.localeCompare(b.name);
+        });
+      }
+      computeSorted();
+
+      function renderOfficials() {
+        var q = offSearch.value.trim().toLowerCase(),
+            level = offLevel.value, cat = offCategory.value,
+            act = offAct.value, meas = offMeasure.value;
+        var rows = sortedOfficials.filter(function (r) {
+          if (level && r.level !== level) return false;
+          if (cat && r.categories.indexOf(cat) === -1) return false;
+          if (act && r.act !== act) return false;
+          if (meas && r.measure !== meas) return false;
+          if (q && (r.name + " " + r.office + " " + MEASURES[r.measure].title).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        offCount.textContent = rows.length + (rows.length === 1 ? " record" : " records");
+        offEmpty.hidden = rows.length !== 0;
+        var html = "";
+        rows.forEach(function (r) {
+          var m = MEASURES[r.measure];
+          html += '<article class="record-row">'
+            + '<div class="d-flex flex-wrap align-items-baseline gap-2">'
+            + '<a href="#" class="official-link fw-bold fs-5" data-official="' + esc(r.name) + '">' + esc(r.name) + '</a>'
+            + '<span class="text-secondary">' + esc(r.office) + '</span>'
+            + '<span class="ms-auto text-secondary small">' + esc(fmtDate(r.date)) + '</span></div>'
+            + '<div class="d-flex flex-wrap gap-1 my-2">'
+            + '<span class="badge badge-level text-capitalize">' + esc(r.level) + '</span>'
+            + r.categories.map(function (c) { return '<span class="badge badge-cat">' + esc(c) + '</span>'; }).join('')
+            + (r.borderline ? '<span class="badge badge-borderline" title="It is unclear if these actions are against the NAP.">Borderline</span>' : '')
+            + '<span class="badge badge-act">' + esc(r.act) + '</span></div>'
+            + '<div class="fw-semibold">' + esc(m.title) + '</div>'
+            + '<p class="mb-1">' + esc(r.note) + '</p>'
+            + '<a class="source-link" href="' + esc(r.sourceUrl || m.source) + '" target="_blank" rel="noopener">Official source</a>'
+            + '</article>';
+        });
+        offList.innerHTML = html;
+        offList.querySelectorAll("[data-official]").forEach(function (a) {
+          a.addEventListener("click", function (e) {
+            e.preventDefault();
+            offSearch.value = a.getAttribute("data-official");
+            renderOfficials();
+            window.scrollTo(0, 0);
+          });
+        });
+      }
+
+      function renderSummary() {
+        var counts = {};
+        OFFICIALS.forEach(function (r) { counts[r.name] = (counts[r.name] || 0) + 1; });
+        var names = Object.keys(counts).sort(function (a, b) {
+          return counts[b] - counts[a] || a.localeCompare(b);
+        });
+        var html = "";
+        names.forEach(function (n) {
+          html += '<div class="summary-item"><button type="button" data-summary="' + esc(n) + '">' + esc(n) + '</button><span class="count-pill">' + counts[n] + '</span></div>';
+        });
+        offSummary.innerHTML = html;
+        offSummary.querySelectorAll("[data-summary]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            offSearch.value = b.getAttribute("data-summary");
+            offLevel.value = ""; offCategory.value = ""; offAct.value = ""; offMeasure.value = "";
+            renderOfficials();
+            window.scrollTo(0, 0);
+          });
+        });
+      }
+
+      [offSearch, offLevel, offCategory, offAct, offMeasure].forEach(function (el) {
+        el.addEventListener("input", renderOfficials);
+        el.addEventListener("change", renderOfficials);
+      });
+      document.getElementById("off-clear").addEventListener("click", function () {
+        offSearch.value = ""; offLevel.value = ""; offCategory.value = ""; offAct.value = ""; offMeasure.value = "";
+        renderOfficials();
+      });
+      renderOfficials();
+      renderSummary();
+
+      /* ================= Reddit view ================= */
+      var redSearch = document.getElementById("red-search"),
+          redCategory = document.getElementById("red-category"),
+          redList = document.getElementById("red-list"),
+          redEmpty = document.getElementById("red-empty"),
+          redCount = document.getElementById("red-count"),
+          redSummary = document.getElementById("red-summary");
+
+      fillSelect(redCategory, REDDIT_CATEGORIES, "All categories");
+
+      function renderReddit() {
+        var q = redSearch.value.trim().toLowerCase(), cat = redCategory.value;
+        var rows = REDDIT.filter(function (r) {
+          if (cat && recordCategories(r).indexOf(cat) === -1) return false;
+          if (q && r.user.toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        redCount.textContent = rows.length + (rows.length === 1 ? " entry" : " entries");
+        redEmpty.hidden = rows.length !== 0;
+        if (rows.length === 0 && (q || cat)) {
+          redEmpty.querySelector(".fw-semibold").textContent = "No entries match that search.";
+        } else if (rows.length === 0) {
+          redEmpty.querySelector(".fw-semibold").textContent = "No entries yet.";
+        }
+        var html = "";
+        rows.forEach(function (r) {
+          html += '<article class="record-row">'
+            + '<div class="d-flex flex-wrap align-items-baseline gap-2">'
+            + '<span class="fw-bold fs-5">u/' + esc(r.user) + '</span>'
+            + recordCategories(r).map(function (c) { return '<span class="badge badge-cat">' + esc(c) + '</span>'; }).join('')
+            + '<span class="ms-auto text-secondary small">' + esc(fmtDate(r.date)) + ' · r/' + esc(r.subreddit) + '</span></div>'
+            + '<blockquote class="evidence my-2">&ldquo;' + esc(r.quote) + '&rdquo;</blockquote>'
+            + '<a class="source-link" href="' + esc(r.permalink) + '" target="_blank" rel="noopener">View on Reddit</a>'
+            + '</article>';
+        });
+        redList.innerHTML = html;
+
+        var counts = {};
+        REDDIT.forEach(function (r) {
+          counts[r.user] = counts[r.user] || { total: 0, byCat: {} };
+          counts[r.user].total++;
+          recordCategories(r).forEach(function (c) {
+            counts[r.user].byCat[c] = (counts[r.user].byCat[c] || 0) + 1;
+          });
+        });
+        var users = Object.keys(counts).sort(function (a, b) { return counts[b].total - counts[a].total || a.localeCompare(b); });
+        if (users.length) {
+          var s = "";
+          users.forEach(function (u) {
+            var cats = Object.keys(counts[u].byCat).map(function (c) { return c + ": " + counts[u].byCat[c]; }).join(" · ");
+            s += '<div class="summary-item"><span><span class="fw-semibold">u/' + esc(u) + '</span><br /><span class="small text-secondary">' + esc(cats) + '</span></span><span class="count-pill">' + counts[u].total + '</span></div>';
+          });
+          redSummary.innerHTML = s;
+        }
+      }
+      [redSearch, redCategory].forEach(function (el) {
+        el.addEventListener("input", renderReddit);
+        el.addEventListener("change", renderReddit);
+      });
+      document.getElementById("red-clear").addEventListener("click", function () {
+        redSearch.value = ""; redCategory.value = ""; renderReddit();
+      });
+      renderReddit();
+
+      /* ================= Load the repository data ================= */
+      Promise.all([
+        fetch("data/officials.json").then(function (r) { return r.json(); }),
+        fetch("data/reddit.json").then(function (r) { return r.json(); })
+      ]).then(function (results) {
+        OFFICIALS = results[0].map(toRecord);
+        REDDIT = results[1].map(toReddit);
+        computeSorted();
+        refreshStats();
+        fillSelect(offCategory, distinctCategories(OFFICIALS), "All categories");
+        fillSelect(offAct, distinct(OFFICIALS, "act"), "All act types");
+        fillMeasures();
+        renderOfficials();
+        renderSummary();
+        renderReddit();
+      }).catch(function () { /* data files unavailable: the empty state stands */ });
+    </script>
+  </body>
+</html>
