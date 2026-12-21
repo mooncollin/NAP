@@ -657,13 +657,13 @@
       var mapListFilter = null;
       function selectionFromMap() {
         if (!mapState.state) return null;
-        return { state: mapState.state, county: mapState.county, group: mapState.group };
+        return { state: mapState.state, county: mapState.county, group: mapState.group, groupKind: mapState.groupKind };
       }
       function matchesMapSelection(r, sel) {
         if (!sel) return true;
         if (sel.state === "US") return r.location === "United States";
         if (recordState(r) !== sel.state) return false;
-        if (sel.group) return recordGroup(r) === sel.group;
+        if (sel.group) return matchesGroup(r, sel.group, sel.groupKind);
         if (sel.county) return r.location.indexOf(sel.county + " County") !== -1;
         return true;
       }
@@ -736,7 +736,7 @@
       });
       document.getElementById("off-clear").addEventListener("click", function () {
         offSearch.value = ""; offLevel.value = ""; offCategory.value = ""; offAct.value = ""; offMeasure.value = "";
-        mapState.state = null; mapState.county = null; mapState.group = null;
+        mapState.state = null; mapState.county = null; mapState.group = null; mapState.groupKind = null;
         clearMapListFilter();
         renderOfficials();
       });
@@ -822,6 +822,15 @@
         var parts = r.location.split(",").map(function (s) { return s.trim(); });
         if (parts.length === 1) return r.level === "state" ? "Statewide" : parts[0];
         return parts.slice(0, parts.length - 1).join(", ");
+      }
+      function recordArea(r) {
+        if (r.location === "United States") return "Nationwide";
+        var parts = r.location.split(",").map(function (s) { return s.trim(); });
+        if (parts.length === 1) return "Statewide";
+        return parts[parts.length - 2];
+      }
+      function matchesGroup(r, group, groupKind) {
+        return groupKind === "area" ? recordArea(r) === group : recordGroup(r) === group;
       }
       var heatBuckets = [[1, 2], [3, 5], [6, 10], [11, 20], [21, Infinity]];
       function setHeatScale(counts) {
@@ -918,7 +927,7 @@
       function countyRecords(rows, county) {
         return rows.filter(function (r) { return r.location.indexOf(county + " County") !== -1; });
       }
-      var mapState = { state: null, county: null, group: null };
+      var mapState = { state: null, county: null, group: null, groupKind: null };
       var mapCrumbs = document.getElementById("map-crumbs"),
           mapStats = document.getElementById("map-stats"),
           mapMain = document.getElementById("map-main");
@@ -1008,13 +1017,13 @@
         offPage = 1;
         /* If the drilled-into selection no longer has filtered records, step back out. */
         if (mapState.state === "US") {
-          if (!rows.some(function (r) { return r.location === "United States"; })) { mapState.state = null; mapState.county = null; mapState.group = null; }
+          if (!rows.some(function (r) { return r.location === "United States"; })) { mapState.state = null; mapState.county = null; mapState.group = null; mapState.groupKind = null; }
         } else if (mapState.state) {
           var inState = rows.filter(function (r) { return recordState(r) === mapState.state; });
-          if (!inState.length) { mapState.state = null; mapState.county = null; mapState.group = null; }
+          if (!inState.length) { mapState.state = null; mapState.county = null; mapState.group = null; mapState.groupKind = null; }
           else {
-            if (mapState.county && !countyRecords(inState, mapState.county).length) { mapState.county = null; mapState.group = null; }
-            if (mapState.group && !inState.some(function (r) { return recordGroup(r) === mapState.group; })) mapState.group = null;
+            if (mapState.county && !countyRecords(inState, mapState.county).length) { mapState.county = null; mapState.group = null; mapState.groupKind = null; }
+            if (mapState.group && !inState.some(function (r) { return matchesGroup(r, mapState.group, mapState.groupKind); })) { mapState.group = null; mapState.groupKind = null; }
           }
         }
 
@@ -1036,12 +1045,12 @@
         mapCrumbs.querySelectorAll("[data-crumb]").forEach(function (b) {
           b.addEventListener("click", function () {
             var c = b.getAttribute("data-crumb");
-            if (c === "us") { mapState.state = null; mapState.county = null; mapState.group = null; }
+            if (c === "us") { mapState.state = null; mapState.county = null; mapState.group = null; mapState.groupKind = null; }
             if (c === "state") {
               if (mapState.state === "US") { mapState.state = null; }
-              mapState.county = null; mapState.group = null;
+              mapState.county = null; mapState.group = null; mapState.groupKind = null;
             }
-            if (c === "county") { mapState.group = null; }
+            if (c === "county") { mapState.group = null; mapState.groupKind = null; }
             renderMap(filteredOfficials());
           });
         });
@@ -1105,26 +1114,27 @@
         }
         mapMain.innerHTML = html;
         bindPathKeys(mapMain, "[data-state]", "data-state", function (code) {
-          mapState.state = code; mapState.county = null; mapState.group = null;
+          mapState.state = code; mapState.county = null; mapState.group = null; mapState.groupKind = null;
           renderMap(filteredOfficials());
           window.scrollTo(0, 0);
         });
         var nw = document.getElementById("map-nationwide");
         if (nw) nw.addEventListener("click", function () {
-          mapState.state = "US"; mapState.group = "Nationwide";
+          mapState.state = "US"; mapState.group = "Nationwide"; mapState.groupKind = null;
           renderMap(filteredOfficials());
         });
       }
 
-      function groupRowsHtml(rows) {
-        var groups = countBy(rows, recordGroup);
+      function groupRowsHtml(rows, groupFn) {
+        groupFn = groupFn || recordGroup;
+        var groups = countBy(rows, groupFn);
         var max = 0;
         Object.keys(groups).forEach(function (g) { if (groups[g] > max) max = groups[g]; });
         return Object.keys(groups).sort(function (a, b) { return groups[b] - groups[a] || a.localeCompare(b); }).map(function (g) {
           var pct = max ? Math.round(groups[g] / max * 100) : 0;
           var barColor = "";
           if (mapColor === "cat") {
-            var gRows = rows.filter(function (r) { return recordGroup(r) === g; });
+            var gRows = rows.filter(function (r) { return groupFn(r) === g; });
             barColor = "background:" + (CATEGORY_COLORS[topKey(categoryCounts(gRows))] || "#c9a227") + ";";
           }
           return '<button type="button" class="group-row" data-group="' + esc(g) + '">'
@@ -1174,7 +1184,7 @@
           setHeatScale(Object.keys(byStateAll).map(function (k) { return byStateAll[k]; }));
         }
         var name = CODE_NAMES[mapState.state];
-        var groups = countBy(inState, recordGroup);
+        var groups = countBy(inState, recordArea);
         mapStats.innerHTML =
           statBox(inState.length, "records in " + name) +
           statBox(distinct(inState, "name").length, "officials named") +
@@ -1202,20 +1212,33 @@
           + '<p class="text-secondary small mb-2">Records per category — ' + esc(categoryLine(inState)) + '</p>'
           + mapBlock
           + '<h3 class="h6 mt-4">Areas and cities</h3>'
-          + groupRowsHtml(inState)
+          + groupRowsHtml(inState, recordArea)
           + '<h3 class="h6 mt-4">All records in ' + esc(name) + '</h3>'
           + inState.map(recordHtml).join('');
         mapMain.innerHTML = html;
         bindOfficialLinks(mapMain);
         mapMain.querySelectorAll("[data-group]").forEach(function (b) {
           b.addEventListener("click", function () {
-            mapState.group = b.getAttribute("data-group");
+            var area = b.getAttribute("data-group");
+            var county = null;
+            if (area && area.slice(-7) === " County" && mapState.state === "NE") {
+              var base = area.slice(0, -7);
+              if (!NE_GEO || geoCounty(base)) county = base;
+            }
+            if (county) {
+              mapState.county = county;
+              mapState.group = null;
+              mapState.groupKind = null;
+            } else {
+              mapState.group = area;
+              mapState.groupKind = "area";
+            }
             renderMap(filteredOfficials());
             window.scrollTo(0, 0);
           });
         });
         bindPathKeys(mapMain, "[data-county]", "data-county", function (county) {
-          mapState.county = county; mapState.group = null;
+          mapState.county = county; mapState.group = null; mapState.groupKind = null;
           renderMap(filteredOfficials());
           window.scrollTo(0, 0);
         });
@@ -1295,6 +1318,7 @@
         mapMain.querySelectorAll("[data-city-group]").forEach(function (b) {
           b.addEventListener("click", function () {
             mapState.group = b.getAttribute("data-city-group");
+            mapState.groupKind = "group";
             renderMap(filteredOfficials());
             window.scrollTo(0, 0);
           });
@@ -1304,6 +1328,7 @@
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
               mapState.group = el.getAttribute("data-city-group");
+              mapState.groupKind = "group";
               renderMap(filteredOfficials());
               window.scrollTo(0, 0);
             }
@@ -1312,6 +1337,7 @@
         mapMain.querySelectorAll("[data-group]").forEach(function (b) {
           b.addEventListener("click", function () {
             mapState.group = b.getAttribute("data-group");
+            mapState.groupKind = "group";
             renderMap(filteredOfficials());
             window.scrollTo(0, 0);
           });
@@ -1333,7 +1359,7 @@
           bindOfficialLinks(mapMain);
           return;
         }
-        inGroup = rows.filter(function (r) { return recordState(r) === mapState.state && recordGroup(r) === mapState.group; });
+        inGroup = rows.filter(function (r) { return recordState(r) === mapState.state && matchesGroup(r, mapState.group, mapState.groupKind); });
         var levels = countBy(inGroup, function (r) { return r.level; });
         var levelLine = Object.keys(levels).map(function (l) { return l + ": " + levels[l]; }).join(" · ");
         mapStats.innerHTML =
