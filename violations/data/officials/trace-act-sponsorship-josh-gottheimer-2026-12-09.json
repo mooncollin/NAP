@@ -1,1 +1,16 @@
-{"act_type":"sponsorship","categories":["surveillance","threat-of-violence"],"date":"2026-12-09","description":"Sponsored the TRACE Act, which would require covered platforms to collect and maintain registration information — name, country, affiliation, and verified email and phone number for downloaders, government-issued ID for individual uploaders — before any upload or download of a covered AI model, and to log each transfer's date, time, IP address, and model. Platforms in violation would be fined up to $50,000 per violation, and users who knowingly give false information up to $10,000 per violation.","id":"trace-act-sponsorship-josh-gottheimer-2026-12-09","level":"federal","location":"New Jersey","measure":"TRACE Act — H.R. 11301 (119th)","note":"Introduced Dec 9, 2026; referred to the Committee on Energy and Commerce","office":"Representative, New Jersey","official":"Josh Gottheimer","source_url":"https://www.congress.gov/bill/119th-congress/house-bill/11301/all-info"}
+{
+  "act_type": "sponsorship",
+  "categories": [
+    "surveillance",
+    "threat-of-violence"
+  ],
+  "date": "2026-12-09",
+  "description": "Sponsored the TRACE Act, which would require covered platforms to collect and maintain registration information — name, country, affiliation, and verified email and phone number for downloaders, government-issued ID for individual uploaders — before any upload or download of a covered AI model, and to log each transfer's date, time, IP address, and model. Platforms in violation would be fined up to $50,000 per violation, and users who knowingly give false information up to $10,000 per violation.",
+  "id": "trace-act-sponsorship-josh-gottheimer-2026-12-09",
+  "level": "federal",
+  "location": "New Jersey",
+  "measure": "TRACE Act — H.R. 11301 (119th)",
+  "office": "Representative, New Jersey",
+  "official": "Josh Gottheimer",
+  "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11301/all-info"
+}
