@@ -38,7 +38,6 @@ Describing a policy, reporting one, quoting one, or criticizing one does not cou
 - `assault`
 - `murder`
 - `threat-of-violence`
-- `war-military`
 - `surveillance`
 - `conscription`
 - `other-coercion`
