@@ -35,11 +35,12 @@ Describing a policy, reporting one, quoting one, or criticizing one does not cou
 ## Categories
 
 - `theft`
+- `assault`
+- `murder`
+- `threat-of-violence`
 - `war-military`
-- `threat of violence`
 - `surveillance`
 - `conscription`
-- `appropriations`
 - `other-coercion`
 
 ## Contributing
