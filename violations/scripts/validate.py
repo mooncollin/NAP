@@ -17,7 +17,6 @@ CATEGORIES = {
     "theft",
     "assault",
     "murder",
-    "war-military",
     "threat-of-violence",
     "surveillance",
     "conscription",
