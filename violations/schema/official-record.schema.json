@@ -62,6 +62,7 @@
         "enum": [
           "theft",
           "assault",
+          "murder",
           "threat-of-violence",
           "war-military",
           "surveillance",
